@@ -56,7 +56,7 @@ const java = [
 '  }',
 '  @Override @SuppressWarnings("deprecation") public void onBackPressed() {',
 '    WebView webView = getBridge() == null ? null : getBridge().getWebView();',
-'    if (webView != null) webView.evaluateJavascript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',keyCode:27,which:27,bubbles:true}));", null);',
+`    if (webView != null) webView.evaluateJavascript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',keyCode:27,which:27,bubbles:true}));", null);`,
 '    else super.onBackPressed();',
 '  }',
 '}',
