@@ -6,5 +6,6 @@ local.properties
 .gradle/
 .DS_Store
 
-# The personal project signing material is intentionally tracked.
-!signing/neon-breach.keystore
+# Decoded signing material is generated only inside the CI workspace.
+signing/neon-breach.keystore
+signing/signing.properties
