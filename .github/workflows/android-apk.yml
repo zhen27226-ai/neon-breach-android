@@ -16,76 +16,74 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+
       - name: Install Capacitor dependencies
         run: npm install --no-audit --no-fund
-      - name: Create Android project if first build
+
+      - name: Create Android project
         run: |
-          if [ ! -d android ]; then npx cap add android; fi
-      - name: Increment persistent app version
+          if [ ! -f android/settings.gradle ] && [ ! -f android/settings.gradle.kts ]; then
+            rm -rf android
+            npx cap add android
+          fi
+
+      - name: Calculate build version
         id: version
         run: node scripts/bump-version.mjs
+
       - name: Generate launcher icons from the embedded final LOGO
         run: |
           python3 -m pip install --quiet pillow
           python3 scripts/generate-icons.py
-      - name: Patch Android settings and icons
+
+      - name: Patch Android configuration
         env:
           APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
         run: node scripts/patch-android.mjs
-      - name: Sync Capacitor assets
+
+      - name: Sync Capacitor
         run: npx cap sync android
-      - name: Check signing secrets
-        env:
-          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KSA: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Verify repository signing resources
         run: |
-          for v in KS KSP KSA KP; do if [ -z "${!v}" ]; then echo "Missing GitHub Actions secret: $v (see README.md)"; exit 1; fi; done
-          echo "$KS" | base64 --decode > android/app/neon-release.keystore
-      - name: Commit generated Android project and version counter
-        run: |
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add android version.json package-lock.json assets
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: prepare Android v${{ steps.version.outputs.version_name }} [skip ci]"
-            git push
-          fi
+          test -s signing/neon-breach.keystore
+          test -s signing/signing.properties
+          keytool -list -keystore signing/neon-breach.keystore -storepass "$(sed -n 's/^storePassword=//p' signing/signing.properties)" -alias "$(sed -n 's/^keyAlias=//p' signing/signing.properties)" >/dev/null
+
       - name: Build signed release APK
         working-directory: android
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon assembleRelease
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
+
       - name: Rename APK
         env:
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk "dist/neon-breach-v${VERSION_NAME}.apk"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: neon-breach-v${{ steps.version.outputs.version_name }}
           path: dist/neon-breach-v${{ steps.version.outputs.version_name }}.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
