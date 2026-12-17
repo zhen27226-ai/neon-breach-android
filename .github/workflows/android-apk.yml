@@ -59,6 +59,11 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Decode committed signing resources
+        run: |
+          base64 --decode signing/neon-breach.keystore.b64 > signing/neon-breach.keystore
+          base64 --decode signing/signing.properties.b64 > signing/signing.properties
+
       - name: Verify repository signing resources
         run: |
           test -s signing/neon-breach.keystore
