@@ -6,7 +6,7 @@
 - Android 封装：Capacitor 7
 - 屏幕：横屏；沉浸式隐藏状态栏和导航栏
 - 权限：INTERNET；WebView JavaScript、DOM Storage、HTTPS 网络
-- 固定签名：`signing/neon-breach.keystore` + `signing/signing.properties`
+- 固定签名：`signing/neon-breach.keystore.b64` + `signing/signing.properties.b64`
 - 版本：`versionName = 1.00 + GITHUB_RUN_NUMBER × 0.01`；`versionCode = 1000 + GITHUB_RUN_NUMBER`
 
 ## 构建 APK
@@ -21,7 +21,7 @@
 
 ## 签名与安全说明
 
-这是个人项目专用签名，密钥文件和密码配置按项目要求保存在仓库中。仓库访问者可以取得签名材料；不要将此方案用于需要保密签名身份的公开商业应用。
+这是个人项目专用签名。仓库保存加密 keystore 的 Base64 文件，以及 Base64 编码的密码/别名配置；Actions 构建时解码到临时工作区。仓库访问者可以还原签名材料，因此不要将此方案用于需要保密签名身份的公开商业应用。
 
 ## 版本与存档
 
