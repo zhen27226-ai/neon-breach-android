@@ -2,6 +2,9 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -70,7 +73,11 @@ jobs:
         run: |
           test -s signing/neon-breach.keystore
           test -s signing/signing.properties
-          keytool -list -keystore signing/neon-breach.keystore -storepass "$(sed -n 's/^storePassword=//p' signing/signing.properties)" -alias "$(sed -n 's/^keyAlias=//p' signing/signing.properties)" >/dev/null
+          STORE_PASSWORD="$(sed -n 's/^storePassword=//p' signing/signing.properties)"
+          KEY_PASSWORD="$(sed -n 's/^keyPassword=//p' signing/signing.properties)"
+          KEY_ALIAS="$(sed -n 's/^keyAlias=//p' signing/signing.properties)"
+          keytool -list -keystore signing/neon-breach.keystore -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          keytool -importkeystore -srckeystore signing/neon-breach.keystore -srcstoretype PKCS12 -srcstorepass "$STORE_PASSWORD" -srcalias "$KEY_ALIAS" -srckeypass "$KEY_PASSWORD" -destkeystore /tmp/neon-signing-check.p12 -deststoretype PKCS12 -deststorepass "$STORE_PASSWORD" -destkeypass "$STORE_PASSWORD" -noprompt >/dev/null
 
       - name: Build signed release APK
         working-directory: android
