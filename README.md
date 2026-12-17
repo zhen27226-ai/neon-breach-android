@@ -1,28 +1,32 @@
 # 3D霓虹突围 Android
 
 - 应用名：3D霓虹突围
-- Android 包名：com.neonbreach.game
-- 原始游戏：www/index.html（完整单文件 HTML，保留 Three.js HTTPS CDN 加载）
+- Android 包名：`com.neonbreach.game`
+- 游戏源码：`www/index.html`（完整单文件 HTML，保留 Three.js HTTPS CDN 加载）
 - Android 封装：Capacitor 7
 - 屏幕：横屏；沉浸式隐藏状态栏和导航栏
 - 权限：INTERNET；WebView JavaScript、DOM Storage、HTTPS 网络
-- 版本：首次构建 1.01 / versionCode 2；每次手动构建 versionName +0.01、versionCode +1
-
-## 构建前必须配置
-
-在仓库 Settings → Secrets and variables → Actions → New repository secret 添加以下四项。不要把 keystore 或密码提交到仓库：
-
-- ANDROID_KEYSTORE_BASE64
-- ANDROID_KEYSTORE_PASSWORD
-- ANDROID_KEY_ALIAS
-- ANDROID_KEY_PASSWORD
-
-然后在 Settings → Actions → General → Workflow permissions 中选择 **Read and write permissions** 并保存。
+- 固定签名：`signing/neon-breach.keystore` + `signing/signing.properties`
+- 版本：`versionName = 1.00 + GITHUB_RUN_NUMBER × 0.01`；`versionCode = 1000 + GITHUB_RUN_NUMBER`
 
 ## 构建 APK
 
-进入 Actions → Build Android APK → Run workflow。成功后可在本次运行的 Artifacts 下载 APK，也会在 Releases 发布同版本 APK。
+进入 GitHub Actions → **Build Android APK** → **Run workflow**。工作流只响应 `workflow_dispatch` 手动触发。
 
-## 项目说明
+成功后：
+1. 在本次运行的 Artifacts 下载 APK；
+2. 同版本 APK 同时发布到 GitHub Releases。
 
-首次构建会自动创建 Capacitor Android 工程、从游戏 HTML 内嵌的 LOGO PNG 提取图标源文件、生成 Android mipmap 图标，并修补横屏、沉浸式全屏、网络权限和原生入口。固定使用同一 keystore，保证后续版本可以覆盖安装。
+无需配置 Actions Secrets，无需开启仓库文件回写权限。Release 发布权限由工作流文件中的 `permissions: contents: write` 声明，不需要在仓库设置页手动调整。
+
+## 签名与安全说明
+
+这是个人项目专用签名，密钥文件和密码配置按项目要求保存在仓库中。仓库访问者可以取得签名材料；不要将此方案用于需要保密签名身份的公开商业应用。
+
+## 版本与存档
+
+版本号只根据 GitHub Actions 的 `GITHUB_RUN_NUMBER` 计算，不修改或提交 `version.json` / `version.txt`。包名与签名保持不变，`versionCode` 严格递增。游戏存档继续使用 WebView DOM Storage / localStorage。
+
+## Android 集成
+
+首次构建自动创建 Capacitor Android 工程、从游戏 HTML 内嵌的最终 LOGO PNG 生成启动器图标，并设置横屏、沉浸式全屏、硬件加速、INTERNET 权限、DOM Storage 和 Android 返回键到游戏现有 Escape / 暂停逻辑。
