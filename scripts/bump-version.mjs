@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const p = 'version.json';
+const v = JSON.parse(fs.readFileSync(p, 'utf8'));
+const n = Math.round((Number(v.versionName) + 0.01) * 100) / 100;
+const versionName = n.toFixed(2);
+const versionCode = Number(v.versionCode) + 1;
+if (!Number.isSafeInteger(versionCode) || versionCode <= Number(v.versionCode)) throw new Error('versionCode must strictly increase');
+fs.writeFileSync(p, JSON.stringify({ versionName, versionCode }, null, 2) + '\n');
+fs.appendFileSync(process.env.GITHUB_OUTPUT, `version_name=${versionName}\nversion_code=${versionCode}\n`);
+console.log(`Building ${versionName} (${versionCode})`);

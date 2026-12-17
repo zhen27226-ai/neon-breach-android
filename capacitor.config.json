@@ -1,0 +1,12 @@
+{
+  "appId": "com.neonbreach.game",
+  "appName": "3D霓虹突围",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
